@@ -1,0 +1,74 @@
+[
+  {
+    "id": "control-position-delta-gt-to-ge",
+    "target": "position_delta_increases_risk",
+    "file": "src/v16.rs",
+    "find": "Ok(next.unsigned_abs() > current.unsigned_abs())",
+    "replace": "Ok(next.unsigned_abs() >= current.unsigned_abs())",
+    "proofs": [
+      "proof_v16_position_delta_risk_classifier_matches_abs_exposure_change"
+    ],
+    "expect": "KILLED",
+    "rationale": "Positive control. Proof asserts the exact abs-exposure-change classifier; boundary flip rejects the equal-abs case and breaks the assert_eq. Validates the harne"
+  },
+  {
+    "id": "control-trade-preflight-and-to-or",
+    "target": "trade_preflight_risk_gate",
+    "file": "src/v16.rs",
+    "find": "risk_increasing && (asset_loss_stale || target_effective_lag)",
+    "replace": "risk_increasing || (asset_loss_stale || target_effective_lag)",
+    "proofs": [
+      "proof_v16_trade_preflight_risk_gate_blocks_only_unsafe_risk_increase"
+    ],
+    "expect": "KILLED",
+    "rationale": ""
+  },
+  {
+    "id": "control-checked-fee-bps-drop-ceil",
+    "target": "checked_fee_bps",
+    "file": "src/v16.rs",
+    "find": "let den = MAX_MARGIN_BPS as u128;\n        let q = product / den;\n        let r = product % den;",
+    "replace": "let den = MAX_MARGIN_BPS as u128;\n        let q = product / den;\n        let r = 0u128;",
+    "proofs": [
+      "proof_v16_checked_trade_fee_is_ceil_bps_and_never_exceeds_notional"
+    ],
+    "expect": "KILLED",
+    "rationale": "Control: forcing r=0 drops the ceil correction; proof drives product%10000!=0 with a rounded-up cover and compares to ceil, so it fails."
+  },
+  {
+    "id": "control-risk-notional-drop-ceil",
+    "target": "risk_notional_ceil",
+    "file": "src/v16.rs",
+    "find": "if let Some(product) = abs_pos_q.checked_mul(price as u128) {\n        let q = product / POS_SCALE;\n        let r = product % POS_SCALE;",
+    "replace": "if let Some(product) = abs_pos_q.checked_mul(price as u128) {\n        let q = product / POS_SCALE;\n        let r = 0u128;",
+    "proofs": [
+      "proof_v16_risk_notional_ceil_unaligned_ceil_is_correct"
+    ],
+    "expect": "KILLED",
+    "rationale": "Control: the clean-room unaligned-ceil proof drives product%POS_SCALE!=0 with a correction-branch cover and compares to ceil; dropping the remainder understates"
+  },
+  {
+    "id": "control-adjust-u128-sign-flip",
+    "target": "adjust_u128",
+    "file": "src/v16.rs",
+    "find": "if new >= old {\n        current\n            .checked_add(new - old)\n            .ok_or(V16Error::ArithmeticOverflow)",
+    "replace": "if new >= old {\n        current\n            .checked_sub(new - old)\n            .ok_or(V16Error::ArithmeticOverflow)",
+    "proofs": [
+      "proof_v16_adjust_u128_applies_exact_delta_or_fails_closed"
+    ],
+    "expect": "KILLED",
+    "rationale": "Control: proof asserts result==Ok(current+(new-old)) on the increase branch with a positive-delta cover; add->sub fails it."
+  },
+  {
+    "id": "regression-fee-last-slot-init-guard",
+    "target": "apply_account_source_credit_lien_delta",
+    "file": "src/v16.rs",
+    "find": "if prior_counterparty_backing == 0 {\n                    source.source_lien_fee_last_slot = V16PodU64::new(current_slot);\n                }",
+    "replace": "if prior_counterparty_backing != 0 {\n                    source.source_lien_fee_last_slot = V16PodU64::new(current_slot);\n                }",
+    "proofs": [
+      "proof_v16_view_initial_margin_source_lien_creation_is_backed"
+    ],
+    "expect": "KILLED",
+    "rationale": "regression guard: pre-fix this survived because the harness welded current_slot=0 (== field default); with the symbolic-slot fix it is now KILLED. Catches re-introduction of the vacuity."
+  }
+]

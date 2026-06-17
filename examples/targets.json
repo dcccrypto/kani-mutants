@@ -1,0 +1,9 @@
+[
+  {"function": "position_delta_increases_risk", "file": "src/v16.rs"},
+  {"function": "loss_stale_trade_scope_allowed", "file": "src/v16.rs"},
+  {"function": "liquidation_uncovered_loss_after_principal", "file": "src/v16.rs"},
+  {"function": "trade_preflight_risk_gate", "file": "src/v16.rs"},
+  {"function": "target_effective_lag_adverse_delta", "file": "src/v16.rs"},
+  {"function": "adjust_u128", "file": "src/v16.rs"},
+  {"function": "scaled_adl_delta_fast", "file": "src/v16.rs"}
+]
