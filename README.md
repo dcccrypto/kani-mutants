@@ -131,3 +131,7 @@ mutation testing surfaces for follow-up.
 - An `UNCOVERED` result reflects the completeness of the coverage map, not proof
   strength: build the map from every harness that could reach the target lines,
   or a covering proof may be missed.
+
+## License
+
+Apache 2.0.
